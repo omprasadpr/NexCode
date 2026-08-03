@@ -1,18 +1,21 @@
 import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import Editor from '@monaco-editor/react';
-import { useParams } from 'react-router';
-import axiosClient from "../utils/axiosClient"
-import SubmissionHistory from "../components/SubmissionHistory"
+import { useParams, NavLink } from 'react-router';
+import axiosClient from "../utils/axiosClient";
+import SubmissionHistory from "../components/SubmissionHistory";
 import ChatAi from '../components/ChatAi';
 import Editorial from '../components/Editorial';
+import { 
+  ArrowLeft, FileText, Video, Code, History, Bot, Play, Send, 
+  Terminal, CheckCircle2, XCircle, Clock, Cpu, Sparkles, Layers 
+} from 'lucide-react';
 
 const langMap = {
-        cpp: 'C++',
-        java: 'Java',
-        javascript: 'JavaScript'
+  cpp: 'C++',
+  java: 'Java',
+  javascript: 'JavaScript'
 };
-
 
 const ProblemPage = () => {
   const [problem, setProblem] = useState(null);
@@ -24,27 +27,19 @@ const ProblemPage = () => {
   const [activeLeftTab, setActiveLeftTab] = useState('description');
   const [activeRightTab, setActiveRightTab] = useState('code');
   const editorRef = useRef(null);
-  let {problemId}  = useParams();
-
-  
+  let { problemId } = useParams();
 
   const { handleSubmit } = useForm();
 
- useEffect(() => {
+  useEffect(() => {
     const fetchProblem = async () => {
       setLoading(true);
       try {
-        
         const response = await axiosClient.get(`/problem/problemById/${problemId}`);
-       
-        
-        const initialCode = response.data.startCode.find(sc => sc.language === langMap[selectedLanguage]).initialCode;
-
+        const initialCode = response.data.startCode.find(sc => sc.language === langMap[selectedLanguage])?.initialCode || '';
         setProblem(response.data);
-        
         setCode(initialCode);
         setLoading(false);
-        
       } catch (error) {
         console.error('Error fetching problem:', error);
         setLoading(false);
@@ -54,10 +49,9 @@ const ProblemPage = () => {
     fetchProblem();
   }, [problemId]);
 
-  // Update code when language changes
   useEffect(() => {
     if (problem) {
-      const initialCode = problem.startCode.find(sc => sc.language === langMap[selectedLanguage]).initialCode;
+      const initialCode = problem.startCode.find(sc => sc.language === langMap[selectedLanguage])?.initialCode || '';
       setCode(initialCode);
     }
   }, [selectedLanguage, problem]);
@@ -87,7 +81,6 @@ const ProblemPage = () => {
       setRunResult(response.data);
       setLoading(false);
       setActiveRightTab('testcase');
-      
     } catch (error) {
       console.error('Error running code:', error);
       setRunResult({
@@ -104,15 +97,14 @@ const ProblemPage = () => {
     setSubmitResult(null);
     
     try {
-        const response = await axiosClient.post(`/submission/submit/${problemId}`, {
-        code:code,
+      const response = await axiosClient.post(`/submission/submit/${problemId}`, {
+        code,
         language: selectedLanguage
       });
 
-       setSubmitResult(response.data);
-       setLoading(false);
-       setActiveRightTab('result');
-      
+      setSubmitResult(response.data);
+      setLoading(false);
+      setActiveRightTab('result');
     } catch (error) {
       console.error('Error submitting code:', error);
       setSubmitResult(null);
@@ -130,198 +122,239 @@ const ProblemPage = () => {
     }
   };
 
-  const getDifficultyColor = (difficulty) => {
-    switch (difficulty) {
-      case 'easy': return 'text-green-500';
-      case 'medium': return 'text-yellow-500';
-      case 'hard': return 'text-red-500';
-      default: return 'text-gray-500';
-    }
-  };
-
   if (loading && !problem) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
-        <span className="loading loading-spinner loading-lg"></span>
+      <div className="flex flex-col items-center justify-center min-h-screen bg-[#0b0f17] text-slate-100 gap-3">
+        <span className="loading loading-spinner loading-lg text-cyan-400"></span>
+        <p className="text-xs font-mono text-slate-400">Loading IDE Workspace...</p>
       </div>
     );
   }
 
   return (
-    <div className="h-screen flex bg-base-100">
-      {/* Left Panel */}
-      <div className="w-1/2 flex flex-col border-r border-base-300">
-        {/* Left Tabs */}
-        <div className="tabs tabs-bordered bg-base-200 px-4">
-          <button 
-            className={`tab ${activeLeftTab === 'description' ? 'tab-active' : ''}`}
-            onClick={() => setActiveLeftTab('description')}
+    <div className="h-screen flex flex-col bg-[#0b0f17] text-slate-100 font-sans overflow-hidden">
+      
+      {/* Top Workspace Header Bar */}
+      <header className="h-14 bg-slate-950 border-b border-slate-800/80 px-4 flex items-center justify-between shrink-0">
+        <div className="flex items-center gap-4">
+          <NavLink 
+            to="/" 
+            className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-cyan-500/50 text-slate-400 hover:text-white transition-all flex items-center gap-1.5 text-xs font-medium"
           >
-            Description
-          </button>
-          <button 
-            className={`tab ${activeLeftTab === 'editorial' ? 'tab-active' : ''}`}
-            onClick={() => setActiveLeftTab('editorial')}
-          >
-            Editorial
-          </button>
-          <button 
-            className={`tab ${activeLeftTab === 'solutions' ? 'tab-active' : ''}`}
-            onClick={() => setActiveLeftTab('solutions')}
-          >
-            Solutions
-          </button>
-          <button 
-            className={`tab ${activeLeftTab === 'submissions' ? 'tab-active' : ''}`}
-            onClick={() => setActiveLeftTab('submissions')}
-          >
-            Submissions
-          </button>
+            <ArrowLeft className="w-4 h-4" /> Problems
+          </NavLink>
 
-          <button 
-            className={`tab ${activeLeftTab === 'chatAI' ? 'tab-active' : ''}`}
-            onClick={() => setActiveLeftTab('chatAI')}
-          >
-            ChatAI
-          </button>
-
-
+          {problem && (
+            <div className="flex items-center gap-3">
+              <span className="font-bold text-sm text-slate-100">{problem.title}</span>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${getDifficultyBadgeStyle(problem.difficulty)}`}>
+                {problem.difficulty}
+              </span>
+            </div>
+          )}
         </div>
 
-        {/* Left Content */}
-        <div className="flex-1 overflow-y-auto p-6">
-          {problem && (
-            <>
-              {activeLeftTab === 'description' && (
-                <div>
-                  <div className="flex items-center gap-4 mb-6">
-                    <h1 className="text-2xl font-bold">{problem.title}</h1>
-                    <div className={`badge badge-outline ${getDifficultyColor(problem.difficulty)}`}>
-                      {problem.difficulty.charAt(0).toUpperCase() + problem.difficulty.slice(1)}
-                    </div>
-                    <div className="badge badge-primary">{problem.tags}</div>
-                  </div>
+        {/* Header Action Buttons */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleRun}
+            disabled={loading}
+            className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 text-xs font-semibold flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
+          >
+            <Play className="w-3.5 h-3.5 text-emerald-400 fill-emerald-400" /> Run
+          </button>
+          <button
+            onClick={handleSubmitCode}
+            disabled={loading}
+            className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow-[0_0_15px_rgba(6,182,212,0.3)] transition-all disabled:opacity-50 cursor-pointer"
+          >
+            {loading ? <span className="loading loading-spinner loading-xs"></span> : <Send className="w-3.5 h-3.5" />} Submit
+          </button>
+        </div>
+      </header>
 
-                  <div className="prose max-w-none">
-                    <div className="whitespace-pre-wrap text-sm leading-relaxed">
+      {/* Main Split Panels */}
+      <div className="flex-1 flex overflow-hidden">
+        
+        {/* Left Panel */}
+        <div className="w-1/2 flex flex-col border-r border-slate-800/80 bg-slate-950/40">
+          
+          {/* Left Panel Tabs */}
+          <div className="flex border-b border-slate-800/80 bg-slate-950/80 px-2 shrink-0 overflow-x-auto">
+            {[
+              { id: 'description', label: 'Description', icon: FileText },
+              { id: 'editorial', label: 'Editorial', icon: Video },
+              { id: 'solutions', label: 'Solutions', icon: Code },
+              { id: 'submissions', label: 'Submissions', icon: History },
+              { id: 'chatAI', label: 'AI Assistant', icon: Bot },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeLeftTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveLeftTab(tab.id)}
+                  className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'border-cyan-400 text-cyan-400 bg-cyan-500/5'
+                      : 'border-transparent text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Left Panel Content */}
+          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            {problem && (
+              <>
+                {activeLeftTab === 'description' && (
+                  <div className="space-y-6">
+                    <div className="space-y-2 border-b border-slate-800/80 pb-4">
+                      <h1 className="text-xl font-extrabold text-white">{problem.title}</h1>
+                      <div className="flex items-center gap-2">
+                        <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase ${getDifficultyBadgeStyle(problem.difficulty)}`}>
+                          {problem.difficulty}
+                        </span>
+                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-cyan-300 font-mono border border-slate-700/60">
+                          {problem.tags}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap font-sans">
                       {problem.description}
                     </div>
-                  </div>
 
-                  <div className="mt-8">
-                    <h3 className="text-lg font-semibold mb-4">Examples:</h3>
-                    <div className="space-y-4">
-                      {problem.visibleTestCases.map((example, index) => (
-                        <div key={index} className="bg-base-200 p-4 rounded-lg">
-                          <h4 className="font-semibold mb-2">Example {index + 1}:</h4>
-                          <div className="space-y-2 text-sm font-mono">
-                            <div><strong>Input:</strong> {example.input}</div>
-                            <div><strong>Output:</strong> {example.output}</div>
-                            <div><strong>Explanation:</strong> {example.explanation}</div>
+                    <div className="space-y-4 pt-2">
+                      <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <Layers className="w-4 h-4 text-cyan-400" /> Examples
+                      </h3>
+                      <div className="space-y-3">
+                        {problem.visibleTestCases?.map((example, index) => (
+                          <div key={index} className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2 text-xs">
+                            <span className="font-bold text-cyan-400 block">Example {index + 1}:</span>
+                            <div className="font-mono space-y-1 text-slate-300">
+                              <div><span className="text-slate-500">Input:</span> {example.input}</div>
+                              <div><span className="text-slate-500">Output:</span> {example.output}</div>
+                              {example.explanation && (
+                                <div className="text-slate-400 pt-1 border-t border-slate-800/60">
+                                  <span className="text-slate-500 font-sans">Explanation:</span> {example.explanation}
+                                </div>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {activeLeftTab === 'editorial' && (
-                <div className="prose max-w-none">
-                  <h2 className="text-xl font-bold mb-4">Editorial</h2>
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                    <Editorial secureUrl={problem.secureUrl} thumbnailUrl={problem.thumbnailUrl} duration={problem.duration}/>
+                {activeLeftTab === 'editorial' && (
+                  <div className="space-y-4">
+                    <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                      <Video className="w-5 h-5 text-cyan-400" /> Video Editorial
+                    </h2>
+                    <Editorial 
+                      secureUrl={problem.secureUrl} 
+                      thumbnailUrl={problem.thumbnailUrl} 
+                      duration={problem.duration}
+                    />
                   </div>
-                </div>
-              )}
+                )}
 
-              {activeLeftTab === 'solutions' && (
-                <div>
-                  <h2 className="text-xl font-bold mb-4">Solutions</h2>
-                  <div className="space-y-6">
-                    {problem.referenceSolution?.map((solution, index) => (
-                      <div key={index} className="border border-base-300 rounded-lg">
-                        <div className="bg-base-200 px-4 py-2 rounded-t-lg">
-                          <h3 className="font-semibold">{problem?.title} - {solution?.language}</h3>
-                        </div>
-                        <div className="p-4">
-                          <pre className="bg-base-300 p-4 rounded text-sm overflow-x-auto">
+                {activeLeftTab === 'solutions' && (
+                  <div className="space-y-4">
+                    <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                      <Code className="w-5 h-5 text-cyan-400" /> Official Solutions
+                    </h2>
+                    <div className="space-y-4">
+                      {problem.referenceSolution?.map((solution, index) => (
+                        <div key={index} className="rounded-xl border border-slate-800 bg-slate-900/80 overflow-hidden">
+                          <div className="px-4 py-2 bg-slate-950 border-b border-slate-800 text-xs font-semibold text-cyan-400 font-mono">
+                            {problem.title} — {solution?.language}
+                          </div>
+                          <pre className="p-4 bg-slate-950/60 font-mono text-xs text-slate-200 overflow-x-auto">
                             <code>{solution?.completeCode}</code>
                           </pre>
                         </div>
-                      </div>
-                    )) || <p className="text-gray-500">Solutions will be available after you solve the problem.</p>}
+                      )) || <p className="text-xs text-slate-400">Official solutions will be unlocked after submission.</p>}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {activeLeftTab === 'submissions' && (
-                <div>
-                  <h2 className="text-xl font-bold mb-4">My Submissions</h2>
-                  <div className="text-gray-500">
+                {activeLeftTab === 'submissions' && (
+                  <div>
                     <SubmissionHistory problemId={problemId} />
                   </div>
-                </div>
-              )}
+                )}
 
-              {activeLeftTab === 'chatAI' && (
-                <div className="prose max-w-none">
-                  <h2 className="text-xl font-bold mb-4">CHAT with AI</h2>
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                    <ChatAi problem={problem}></ChatAi>
+                {activeLeftTab === 'chatAI' && (
+                  <div>
+                    <ChatAi problem={problem} />
                   </div>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      </div>
+                )}
+              </>
+            )}
+          </div>
 
-      {/* Right Panel */}
-      <div className="w-1/2 flex flex-col">
-        {/* Right Tabs */}
-        <div className="tabs tabs-bordered bg-base-200 px-4">
-          <button 
-            className={`tab ${activeRightTab === 'code' ? 'tab-active' : ''}`}
-            onClick={() => setActiveRightTab('code')}
-          >
-            Code
-          </button>
-          <button 
-            className={`tab ${activeRightTab === 'testcase' ? 'tab-active' : ''}`}
-            onClick={() => setActiveRightTab('testcase')}
-          >
-            Testcase
-          </button>
-          <button 
-            className={`tab ${activeRightTab === 'result' ? 'tab-active' : ''}`}
-            onClick={() => setActiveRightTab('result')}
-          >
-            Result
-          </button>
         </div>
 
-        {/* Right Content */}
-        <div className="flex-1 flex flex-col">
-          {activeRightTab === 'code' && (
-            <div className="flex-1 flex flex-col">
-              {/* Language Selector */}
-              <div className="flex justify-between items-center p-4 border-b border-base-300">
-                <div className="flex gap-2">
-                  {['javascript', 'java', 'cpp'].map((lang) => (
-                    <button
-                      key={lang}
-                      className={`btn btn-sm ${selectedLanguage === lang ? 'btn-primary' : 'btn-ghost'}`}
-                      onClick={() => handleLanguageChange(lang)}
-                    >
-                      {lang === 'cpp' ? 'C++' : lang === 'javascript' ? 'JavaScript' : 'Java'}
-                    </button>
-                  ))}
-                </div>
-              </div>
+        {/* Right Panel */}
+        <div className="w-1/2 flex flex-col bg-slate-950">
+          
+          {/* Right Panel Tabs & Language Selector */}
+          <div className="flex items-center justify-between border-b border-slate-800/80 bg-slate-950 px-2 shrink-0">
+            <div className="flex">
+              {[
+                { id: 'code', label: 'Code', icon: Code },
+                { id: 'testcase', label: 'Console Output', icon: Terminal },
+                { id: 'result', label: 'Submission Result', icon: CheckCircle2 },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeRightTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveRightTab(tab.id)}
+                    className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
+                      isActive
+                        ? 'border-cyan-400 text-cyan-400 bg-cyan-500/5'
+                        : 'border-transparent text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
 
-              {/* Monaco Editor */}
-              <div className="flex-1">
+            {/* Language Selector */}
+            <div className="flex items-center gap-1 p-1 bg-slate-900 rounded-lg border border-slate-800">
+              {['javascript', 'java', 'cpp'].map((lang) => (
+                <button
+                  key={lang}
+                  onClick={() => handleLanguageChange(lang)}
+                  className={`px-2.5 py-1 rounded text-[11px] font-mono font-semibold transition-all cursor-pointer ${
+                    selectedLanguage === lang
+                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {lang === 'cpp' ? 'C++' : lang === 'javascript' ? 'JS' : 'Java'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Right Content */}
+          <div className="flex-1 flex flex-col overflow-hidden">
+            {activeRightTab === 'code' && (
+              <div className="flex-1 relative">
                 <Editor
                   height="100%"
                   language={getLanguageForMonaco(selectedLanguage)}
@@ -331,6 +364,7 @@ const ProblemPage = () => {
                   theme="vs-dark"
                   options={{
                     fontSize: 14,
+                    fontFamily: 'Fira Code, monospace',
                     minimap: { enabled: false },
                     scrollBeyondLastLine: false,
                     automaticLayout: true,
@@ -338,142 +372,152 @@ const ProblemPage = () => {
                     insertSpaces: true,
                     wordWrap: 'on',
                     lineNumbers: 'on',
-                    glyphMargin: false,
-                    folding: true,
                     lineDecorationsWidth: 10,
                     lineNumbersMinChars: 3,
                     renderLineHighlight: 'line',
-                    selectOnLineNumbers: true,
-                    roundedSelection: false,
                     readOnly: false,
                     cursorStyle: 'line',
-                    mouseWheelZoom: true,
                   }}
                 />
               </div>
+            )}
 
-              {/* Action Buttons */}
-              <div className="p-4 border-t border-base-300 flex justify-between">
-                <div className="flex gap-2">
-                  <button 
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => setActiveRightTab('testcase')}
-                  >
-                    Console
-                  </button>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    className={`btn btn-outline btn-sm ${loading ? 'loading' : ''}`}
-                    onClick={handleRun}
-                    disabled={loading}
-                  >
-                    Run
-                  </button>
-                  <button
-                    className={`btn btn-primary btn-sm ${loading ? 'loading' : ''}`}
-                    onClick={handleSubmitCode}
-                    disabled={loading}
-                  >
-                    Submit
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
+            {activeRightTab === 'testcase' && (
+              <div className="flex-1 p-6 overflow-y-auto space-y-4">
+                <h3 className="text-sm font-bold text-slate-300 flex items-center gap-2">
+                  <Terminal className="w-4 h-4 text-cyan-400" /> Execution Results
+                </h3>
 
-          {activeRightTab === 'testcase' && (
-            <div className="flex-1 p-4 overflow-y-auto">
-              <h3 className="font-semibold mb-4">Test Results</h3>
-              {runResult ? (
-                <div className={`alert ${runResult.success ? 'alert-success' : 'alert-error'} mb-4`}>
-                  <div>
+                {runResult ? (
+                  <div className={`p-4 rounded-xl border ${
+                    runResult.success ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-rose-500/10 border-rose-500/30'
+                  }`}>
                     {runResult.success ? (
-                      <div>
-                        <h4 className="font-bold">✅ All test cases passed!</h4>
-                        <p className="text-sm mt-2">Runtime: {runResult.runtime+" sec"}</p>
-                        <p className="text-sm">Memory: {runResult.memory+" KB"}</p>
-                        
-                        <div className="mt-4 space-y-2">
-                          {runResult.testCases.map((tc, i) => (
-                            <div key={i} className="bg-base-100 p-3 rounded text-xs">
-                              <div className="font-mono">
-                                <div><strong>Input:</strong> {tc.stdin}</div>
-                                <div><strong>Expected:</strong> {tc.expected_output}</div>
-                                <div><strong>Output:</strong> {tc.stdout}</div>
-                                <div className={'text-green-600'}>
-                                  {'✓ Passed'}
-                                </div>
-                              </div>
-                            </div>
-                          ))}
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <h4 className="font-extrabold text-emerald-400 flex items-center gap-2 text-base">
+                            <CheckCircle2 className="w-5 h-5" /> All Testcases Passed
+                          </h4>
+                          <div className="flex items-center gap-3 text-xs font-mono text-slate-400">
+                            <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {runResult.runtime} sec</span>
+                            <span className="flex items-center gap-1"><Cpu className="w-3.5 h-3.5" /> {runResult.memory} KB</span>
+                          </div>
                         </div>
-                      </div>
-                    ) : (
-                      <div>
-                        <h4 className="font-bold">❌ Error</h4>
-                        <div className="mt-4 space-y-2">
-                          {runResult.testCases.map((tc, i) => (
-                            <div key={i} className="bg-base-100 p-3 rounded text-xs">
-                              <div className="font-mono">
-                                <div><strong>Input:</strong> {tc.stdin}</div>
-                                <div><strong>Expected:</strong> {tc.expected_output}</div>
-                                <div><strong>Output:</strong> {tc.stdout}</div>
-                                <div className={tc.status_id==3 ? 'text-green-600' : 'text-red-600'}>
-                                  {tc.status_id==3 ? '✓ Passed' : '✗ Failed'}
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="text-gray-500">
-                  Click "Run" to test your code with the example test cases.
-                </div>
-              )}
-            </div>
-          )}
 
-          {activeRightTab === 'result' && (
-            <div className="flex-1 p-4 overflow-y-auto">
-              <h3 className="font-semibold mb-4">Submission Result</h3>
-              {submitResult ? (
-                <div className={`alert ${submitResult.accepted ? 'alert-success' : 'alert-error'}`}>
-                  <div>
-                    {submitResult.accepted ? (
-                      <div>
-                        <h4 className="font-bold text-lg">🎉 Accepted</h4>
-                        <div className="mt-4 space-y-2">
-                          <p>Test Cases Passed: {submitResult.passedTestCases}/{submitResult.totalTestCases}</p>
-                          <p>Runtime: {submitResult.runtime + " sec"}</p>
-                          <p>Memory: {submitResult.memory + "KB"} </p>
+                        <div className="space-y-2">
+                          {runResult.testCases?.map((tc, i) => (
+                            <div key={i} className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs space-y-1 text-slate-300">
+                              <div><span className="text-slate-500">Input:</span> {tc.stdin}</div>
+                              <div><span className="text-slate-500">Expected:</span> {tc.expected_output}</div>
+                              <div><span className="text-slate-500">Output:</span> {tc.stdout}</div>
+                              <div className="text-emerald-400 font-bold pt-0.5">✓ Passed</div>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     ) : (
-                      <div>
-                        <h4 className="font-bold text-lg">❌ {submitResult.error}</h4>
-                        <div className="mt-4 space-y-2">
-                          <p>Test Cases Passed: {submitResult.passedTestCases}/{submitResult.totalTestCases}</p>
+                      <div className="space-y-4">
+                        <h4 className="font-extrabold text-rose-400 flex items-center gap-2 text-base">
+                          <XCircle className="w-5 h-5" /> Test Case Execution Failed
+                        </h4>
+                        <div className="space-y-2">
+                          {runResult.testCases?.map((tc, i) => (
+                            <div key={i} className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs space-y-1 text-slate-300">
+                              <div><span className="text-slate-500">Input:</span> {tc.stdin}</div>
+                              <div><span className="text-slate-500">Expected:</span> {tc.expected_output}</div>
+                              <div><span className="text-slate-500">Output:</span> {tc.stdout}</div>
+                              <div className={tc.status_id === 3 ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
+                                {tc.status_id === 3 ? '✓ Passed' : '✗ Failed'}
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     )}
                   </div>
-                </div>
-              ) : (
-                <div className="text-gray-500">
-                  Click "Submit" to submit your solution for evaluation.
-                </div>
-              )}
-            </div>
-          )}
+                ) : (
+                  <div className="p-8 text-center border border-dashed border-slate-800 rounded-xl space-y-2">
+                    <Terminal className="w-8 h-8 text-slate-600 mx-auto" />
+                    <p className="text-xs text-slate-400">Click "Run" to test your code against sample testcases.</p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeRightTab === 'result' && (
+              <div className="flex-1 p-6 overflow-y-auto space-y-4">
+                <h3 className="text-sm font-bold text-slate-300 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-cyan-400" /> Evaluation Summary
+                </h3>
+
+                {submitResult ? (
+                  <div className={`p-6 rounded-2xl border ${
+                    submitResult.accepted 
+                      ? 'bg-emerald-500/10 border-emerald-500/30' 
+                      : 'bg-rose-500/10 border-rose-500/30'
+                  } space-y-4`}>
+                    <div className="flex items-center justify-between">
+                      <h4 className={`text-xl font-black flex items-center gap-2 ${
+                        submitResult.accepted ? 'text-emerald-400' : 'text-rose-400'
+                      }`}>
+                        {submitResult.accepted ? (
+                          <>
+                            <CheckCircle2 className="w-6 h-6" /> Accepted
+                          </>
+                        ) : (
+                          <>
+                            <XCircle className="w-6 h-6" /> {submitResult.error || 'Submission Failed'}
+                          </>
+                        )}
+                      </h4>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-3 text-center">
+                      <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                        <p className="text-[10px] uppercase font-semibold text-slate-400">Pass Rate</p>
+                        <p className="text-base font-bold font-mono text-cyan-400">
+                          {submitResult.passedTestCases}/{submitResult.totalTestCases}
+                        </p>
+                      </div>
+                      <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                        <p className="text-[10px] uppercase font-semibold text-slate-400">Runtime</p>
+                        <p className="text-base font-bold font-mono text-cyan-400">
+                          {submitResult.runtime}s
+                        </p>
+                      </div>
+                      <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                        <p className="text-[10px] uppercase font-semibold text-slate-400">Memory</p>
+                        <p className="text-base font-bold font-mono text-cyan-400">
+                          {submitResult.memory}KB
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-8 text-center border border-dashed border-slate-800 rounded-xl space-y-2">
+                    <CheckCircle2 className="w-8 h-8 text-slate-600 mx-auto" />
+                    <p className="text-xs text-slate-400">Click "Submit" to send your solution for official evaluation.</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
         </div>
+
       </div>
+
     </div>
   );
+};
+
+const getDifficultyBadgeStyle = (difficulty) => {
+  switch (difficulty?.toLowerCase()) {
+    case 'easy': return 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+    case 'medium': return 'bg-amber-500/15 text-amber-400 border border-amber-500/30';
+    case 'hard': return 'bg-rose-500/15 text-rose-400 border border-rose-500/30';
+    default: return 'bg-slate-800 text-slate-300';
+  }
 };
 
 export default ProblemPage;

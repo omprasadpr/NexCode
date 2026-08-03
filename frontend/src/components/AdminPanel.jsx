@@ -2,7 +2,9 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import axiosClient from '../utils/axiosClient';
-import { useNavigate } from 'react-router';
+import { useNavigate, NavLink } from 'react-router';
+import Navbar from './Navbar';
+import { Plus, Trash2, ArrowLeft, Code2, Sparkles, Layers, FileCode, CheckCircle2 } from 'lucide-react';
 
 // Zod schema matching the problem schema
 const problemSchema = z.object({
@@ -89,209 +91,242 @@ function AdminPanel() {
   };
 
   return (
-    <div className="container mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-6">Create New Problem</h1>
-      
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Basic Information */}
-        <div className="card bg-base-100 shadow-lg p-6">
-          <h2 className="text-xl font-semibold mb-4">Basic Information</h2>
-          <div className="space-y-4">
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text">Title</span>
-              </label>
-              <input
-                {...register('title')}
-                className={`input input-bordered ${errors.title && 'input-error'}`}
-              />
-              {errors.title && (
-                <span className="text-error">{errors.title.message}</span>
-              )}
-            </div>
+    <div className="min-h-screen bg-[#0b0f17] text-slate-100 flex flex-col font-sans">
+      <Navbar />
 
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text">Description</span>
-              </label>
-              <textarea
-                {...register('description')}
-                className={`textarea textarea-bordered h-32 ${errors.description && 'textarea-error'}`}
-              />
-              {errors.description && (
-                <span className="text-error">{errors.description.message}</span>
-              )}
-            </div>
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-8 space-y-8">
+        <div className="flex items-center justify-between">
+          <NavLink 
+            to="/admin" 
+            className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-cyan-500/50 text-slate-400 hover:text-white transition-all flex items-center gap-1.5 text-xs font-medium"
+          >
+            <ArrowLeft className="w-4 h-4" /> Admin Console
+          </NavLink>
+        </div>
 
-            <div className="flex gap-4">
-              <div className="form-control w-1/2">
-                <label className="label">
-                  <span className="label-text">Difficulty</span>
-                </label>
-                <select
-                  {...register('difficulty')}
-                  className={`select select-bordered ${errors.difficulty && 'select-error'}`}
-                >
-                  <option value="easy">Easy</option>
-                  <option value="medium">Medium</option>
-                  <option value="hard">Hard</option>
-                </select>
+        <div className="space-y-1">
+          <h1 className="text-2xl font-black text-white flex items-center gap-2">
+            <Code2 className="w-6 h-6 text-cyan-400" /> Create New Problem
+          </h1>
+          <p className="text-xs text-slate-400">Configure problem specifications, test cases, and starter code.</p>
+        </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+          
+          {/* Basic Information */}
+          <div className="p-6 rounded-2xl bg-slate-900/70 border border-slate-800/80 backdrop-blur-xl space-y-5">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+              <Sparkles className="w-4 h-4" /> Basic Problem Meta
+            </h2>
+
+            <div className="space-y-4 text-xs">
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1.5">Problem Title</label>
+                <input
+                  {...register('title')}
+                  placeholder="e.g. Two Sum"
+                  className="w-full px-4 py-2.5 bg-slate-950/80 border border-slate-800 focus:border-cyan-500 rounded-xl text-slate-100 outline-none transition-all"
+                />
+                {errors.title && <span className="text-rose-400 text-xs mt-1 block">{errors.title.message}</span>}
               </div>
 
-              <div className="form-control w-1/2">
-                <label className="label">
-                  <span className="label-text">Tag</span>
-                </label>
-                <select
-                  {...register('tags')}
-                  className={`select select-bordered ${errors.tags && 'select-error'}`}
-                >
-                  <option value="array">Array</option>
-                  <option value="linkedList">Linked List</option>
-                  <option value="graph">Graph</option>
-                  <option value="dp">DP</option>
-                </select>
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1.5">Problem Description</label>
+                <textarea
+                  {...register('description')}
+                  placeholder="Detailed markdown description of the problem..."
+                  className="w-full px-4 py-2.5 bg-slate-950/80 border border-slate-800 focus:border-cyan-500 rounded-xl text-slate-100 outline-none transition-all h-36 font-sans leading-relaxed"
+                />
+                {errors.description && <span className="text-rose-400 text-xs mt-1 block">{errors.description.message}</span>}
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1.5">Difficulty</label>
+                  <select 
+                    {...register('difficulty')} 
+                    className="w-full px-3 py-2.5 bg-slate-950/80 border border-slate-800 focus:border-cyan-500 rounded-xl text-slate-100 outline-none cursor-pointer"
+                  >
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1.5">Topic Tag</label>
+                  <select 
+                    {...register('tags')} 
+                    className="w-full px-3 py-2.5 bg-slate-950/80 border border-slate-800 focus:border-cyan-500 rounded-xl text-slate-100 outline-none cursor-pointer"
+                  >
+                    <option value="array">Array</option>
+                    <option value="linkedList">Linked List</option>
+                    <option value="graph">Graph</option>
+                    <option value="dp">Dynamic Programming</option>
+                  </select>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Test Cases */}
-        <div className="card bg-base-100 shadow-lg p-6">
-          <h2 className="text-xl font-semibold mb-4">Test Cases</h2>
-          
           {/* Visible Test Cases */}
-          <div className="space-y-4 mb-6">
-            <div className="flex justify-between items-center">
-              <h3 className="font-medium">Visible Test Cases</h3>
+          <div className="p-6 rounded-2xl bg-slate-900/70 border border-slate-800/80 backdrop-blur-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                <Layers className="w-4 h-4" /> Visible Test Cases (Examples)
+              </h2>
               <button
                 type="button"
                 onClick={() => appendVisible({ input: '', output: '', explanation: '' })}
-                className="btn btn-sm btn-primary"
+                className="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-500/30 text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
               >
-                Add Visible Case
+                <Plus className="w-3.5 h-3.5" /> Add Example
               </button>
             </div>
-            
-            {visibleFields.map((field, index) => (
-              <div key={field.id} className="border p-4 rounded-lg space-y-2">
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => removeVisible(index)}
-                    className="btn btn-xs btn-error"
-                  >
-                    Remove
-                  </button>
+
+            <div className="space-y-4 text-xs">
+              {visibleFields.map((field, index) => (
+                <div key={field.id} className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3 relative">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-cyan-400 font-mono">Example #{index + 1}</span>
+                    {visibleFields.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeVisible(index)}
+                        className="text-rose-400 hover:text-rose-300 transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-slate-400 mb-1 font-mono">Input</label>
+                      <input
+                        {...register(`visibleTestCases.${index}.input`)}
+                        className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-slate-200 font-mono outline-none focus:border-cyan-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-slate-400 mb-1 font-mono">Expected Output</label>
+                      <input
+                        {...register(`visibleTestCases.${index}.output`)}
+                        className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-slate-200 font-mono outline-none focus:border-cyan-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-400 mb-1">Explanation</label>
+                    <input
+                      {...register(`visibleTestCases.${index}.explanation`)}
+                      className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-slate-200 outline-none focus:border-cyan-500"
+                    />
+                  </div>
                 </div>
-                
-                <input
-                  {...register(`visibleTestCases.${index}.input`)}
-                  placeholder="Input"
-                  className="input input-bordered w-full"
-                />
-                
-                <input
-                  {...register(`visibleTestCases.${index}.output`)}
-                  placeholder="Output"
-                  className="input input-bordered w-full"
-                />
-                
-                <textarea
-                  {...register(`visibleTestCases.${index}.explanation`)}
-                  placeholder="Explanation"
-                  className="textarea textarea-bordered w-full"
-                />
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
           {/* Hidden Test Cases */}
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <h3 className="font-medium">Hidden Test Cases</h3>
+          <div className="p-6 rounded-2xl bg-slate-900/70 border border-slate-800/80 backdrop-blur-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                <Layers className="w-4 h-4" /> Hidden Evaluation Testcases
+              </h2>
               <button
                 type="button"
                 onClick={() => appendHidden({ input: '', output: '' })}
-                className="btn btn-sm btn-primary"
+                className="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/30 text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
               >
-                Add Hidden Case
+                <Plus className="w-3.5 h-3.5" /> Add Hidden Testcase
               </button>
             </div>
+
+            <div className="space-y-4 text-xs">
+              {hiddenFields.map((field, index) => (
+                <div key={field.id} className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-amber-400 font-mono">Hidden Testcase #{index + 1}</span>
+                    {hiddenFields.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeHidden(index)}
+                        className="text-rose-400 hover:text-rose-300 transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-slate-400 mb-1 font-mono">Input</label>
+                      <input
+                        {...register(`hiddenTestCases.${index}.input`)}
+                        className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-slate-200 font-mono outline-none focus:border-cyan-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-slate-400 mb-1 font-mono">Output</label>
+                      <input
+                        {...register(`hiddenTestCases.${index}.output`)}
+                        className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-slate-200 font-mono outline-none focus:border-cyan-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Code Templates */}
+          <div className="p-6 rounded-2xl bg-slate-900/70 border border-slate-800/80 backdrop-blur-xl space-y-6">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+              <FileCode className="w-4 h-4" /> Code Templates & Solutions
+            </h2>
             
-            {hiddenFields.map((field, index) => (
-              <div key={field.id} className="border p-4 rounded-lg space-y-2">
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => removeHidden(index)}
-                    className="btn btn-xs btn-error"
-                  >
-                    Remove
-                  </button>
-                </div>
-                
-                <input
-                  {...register(`hiddenTestCases.${index}.input`)}
-                  placeholder="Input"
-                  className="input input-bordered w-full"
-                />
-                
-                <input
-                  {...register(`hiddenTestCases.${index}.output`)}
-                  placeholder="Output"
-                  className="input input-bordered w-full"
-                />
-              </div>
-            ))}
+            <div className="space-y-6">
+              {[0, 1, 2].map((index) => {
+                const langName = index === 0 ? 'C++' : index === 1 ? 'Java' : 'JavaScript';
+                return (
+                  <div key={index} className="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-4">
+                    <h3 className="font-bold text-slate-200 text-sm font-mono flex items-center gap-2">
+                      <Code2 className="w-4 h-4 text-cyan-400" /> {langName}
+                    </h3>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                      <div>
+                        <label className="block text-slate-400 mb-1 font-semibold">Initial Boilerplate Code</label>
+                        <textarea
+                          {...register(`startCode.${index}.initialCode`)}
+                          className="w-full p-3 bg-slate-900 border border-slate-800 rounded-xl font-mono text-slate-200 outline-none focus:border-cyan-500 h-32 leading-relaxed"
+                        />
+                      </div>
+                      
+                      <div>
+                        <label className="block text-slate-400 mb-1 font-semibold">Reference Complete Solution</label>
+                        <textarea
+                          {...register(`referenceSolution.${index}.completeCode`)}
+                          className="w-full p-3 bg-slate-900 border border-slate-800 rounded-xl font-mono text-slate-200 outline-none focus:border-cyan-500 h-32 leading-relaxed"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
 
-        {/* Code Templates */}
-        <div className="card bg-base-100 shadow-lg p-6">
-          <h2 className="text-xl font-semibold mb-4">Code Templates</h2>
-          
-          <div className="space-y-6">
-            {[0, 1, 2].map((index) => (
-              <div key={index} className="space-y-2">
-                <h3 className="font-medium">
-                  {index === 0 ? 'C++' : index === 1 ? 'Java' : 'JavaScript'}
-                </h3>
-                
-                <div className="form-control">
-                  <label className="label">
-                    <span className="label-text">Initial Code</span>
-                  </label>
-                  <pre className="bg-base-300 p-4 rounded-lg">
-                    <textarea
-                      {...register(`startCode.${index}.initialCode`)}
-                      className="w-full bg-transparent font-mono"
-                      rows={6}
-                    />
-                  </pre>
-                </div>
-                
-                <div className="form-control">
-                  <label className="label">
-                    <span className="label-text">Reference Solution</span>
-                  </label>
-                  <pre className="bg-base-300 p-4 rounded-lg">
-                    <textarea
-                      {...register(`referenceSolution.${index}.completeCode`)}
-                      className="w-full bg-transparent font-mono"
-                      rows={6}
-                    />
-                  </pre>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <button type="submit" className="btn btn-primary w-full">
-          Create Problem
-        </button>
-      </form>
+          <button 
+            type="submit" 
+            className="w-full py-3.5 px-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black rounded-xl text-sm flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(6,182,212,0.4)] transition-all cursor-pointer"
+          >
+            <CheckCircle2 className="w-5 h-5" /> Publish Problem to Platform
+          </button>
+        </form>
+      </main>
     </div>
   );
 }
