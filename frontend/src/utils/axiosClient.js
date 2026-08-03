@@ -1,7 +1,7 @@
 import axios from "axios"
 
 const axiosClient = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000',
+    baseURL: 'https://nexcode-a7g6.onrender.com' || 'http://localhost:3000',
     withCredentials: true,
     headers: {
         'Content-Type': 'application/json'
