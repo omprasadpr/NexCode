@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react';
-import { useForm } from 'react-hook-form';
 import Editor from '@monaco-editor/react';
 import { useParams, NavLink } from 'react-router';
 import axiosClient from "../utils/axiosClient";
@@ -27,16 +26,16 @@ const ProblemPage = () => {
   const [activeLeftTab, setActiveLeftTab] = useState('description');
   const [activeRightTab, setActiveRightTab] = useState('code');
   const editorRef = useRef(null);
-  let { problemId } = useParams();
+  const { problemId } = useParams();
 
-  const { handleSubmit } = useForm();
 
   useEffect(() => {
     const fetchProblem = async () => {
       setLoading(true);
       try {
         const response = await axiosClient.get(`/problem/problemById/${problemId}`);
-        const initialCode = response.data.startCode.find(sc => sc.language === langMap[selectedLanguage])?.initialCode || '';
+        const defaultLang = 'javascript';
+        const initialCode = response.data.startCode.find(sc => sc.language === langMap[defaultLang])?.initialCode || '';
         setProblem(response.data);
         setCode(initialCode);
         setLoading(false);
@@ -49,12 +48,14 @@ const ProblemPage = () => {
     fetchProblem();
   }, [problemId]);
 
-  useEffect(() => {
+
+  const handleLanguageChange = (language) => {
+    setSelectedLanguage(language);
     if (problem) {
-      const initialCode = problem.startCode.find(sc => sc.language === langMap[selectedLanguage])?.initialCode || '';
+      const initialCode = problem.startCode.find(sc => sc.language === langMap[language])?.initialCode || '';
       setCode(initialCode);
     }
-  }, [selectedLanguage, problem]);
+  };
 
   const handleEditorChange = (value) => {
     setCode(value || '');
@@ -62,10 +63,6 @@ const ProblemPage = () => {
 
   const handleEditorDidMount = (editor) => {
     editorRef.current = editor;
-  };
-
-  const handleLanguageChange = (language) => {
-    setSelectedLanguage(language);
   };
 
   const handleRun = async () => {

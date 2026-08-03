@@ -210,7 +210,7 @@ function Homepage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3.5">
-            {filteredProblems.map((problem, idx) => {
+            {filteredProblems.map((problem) => {
               const isSolved = solvedProblems.some(sp => sp._id === problem._id);
 
               return (

@@ -34,7 +34,7 @@ function AdminUpload() {
   
       try {
         const signatureResponse = await axiosClient.get(`/video/create/${problemId}`);
-        const { signature, timestamp, public_id, api_key, cloud_name, upload_url } = signatureResponse.data;
+        const { signature, timestamp, public_id, api_key, upload_url } = signatureResponse.data;
   
         const formData = new FormData();
         formData.append('file', file);
