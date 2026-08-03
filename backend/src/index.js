@@ -14,11 +14,15 @@ const cors = require('cors')
 // console.log("Hello")
 
 app.use(cors({
-    origin: ['http://localhost:5173','https://nexcode-a7g6.onrender.com'],
-
-    credentials: true 
-}))
-
+    origin: [
+        "http://localhost:5173",
+        "https://nex-code-git-main-bibek-kumar-tandis-projects.vercel.app",
+        "https://nex-code-5ggsrbf1u-bibek-kumar-tandis-projects.vercel.app"
+    ],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
 app.use(express.json());
 app.use(cookieParser());
 
