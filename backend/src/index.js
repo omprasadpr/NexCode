@@ -13,10 +13,26 @@ const cors = require('cors')
 
 // console.log("Hello")
 
+const allowedOrigins = [
+    "http://localhost:5173",
+    /^https:\/\/nex-code(-[a-z0-9]+)*(-bibek-kumar-tandis-projects)?\.vercel\.app$/,
+];
+
 app.use(cors({
-    origin: ['http://localhost:5173',
-        "https://nexcode-a7g6.onrender.com"],
-    credentials: true
+    origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        const isAllowed = allowedOrigins.some((allowed) =>
+            typeof allowed === "string" ? allowed === origin : allowed.test(origin)
+        );
+        if (isAllowed) {
+            callback(null, true);
+        } else {
+            callback(new Error(`CORS blocked: ${origin}`));
+        }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
 }))
 app.use(express.json());
 app.use(cookieParser());
